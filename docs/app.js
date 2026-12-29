@@ -10,7 +10,7 @@ const info=[
 const local={};
 function get(k){try{return localStorage.getItem('grMini.'+k)??local[k]}catch{return local[k]}}
 function put(k,v){local[k]=String(v);try{localStorage.setItem('grMini.'+k,String(v))}catch{}}
-let audio=null,muted=get('mute')==='1',mode='menu',index=0,game=null,challenge=null,seed=0,last=0,acc=0,nowFrame=0,fxEnd=0,playerPointer=null;
+let audio=null,muted=get('mute')==='1',mode='menu',index=0,game=null,challenge=null,seed=0,last=0,acc=0,nowFrame=0,fxEnd=0,playerPointer=null,dailyRound=null;
 const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function soundButton(){
  el('sound').setAttribute('aria-label',muted?'Turn on effects':'Mute effects');
@@ -50,8 +50,10 @@ function setMode(k){
  mode=k;root.dataset.mode=k;const atHome=k==='menu';menu.hidden=!atHome;document.querySelector('header').hidden=!atHome;run.hidden=atHome;
  host.state(k!=='menu'||panel.open,k==='play');
 }
+function dailyScore(day){const saved=get('daily.'+day);return saved==null?null:Math.max(0,Math.min(2500,parseInt(saved,10)||0));}
+function dailyLabel(){const d=M.daily();const personal=dailyScore(d.day);el('daily').textContent='Daily · '+M.names[d.game]+(personal==null?'':' · '+personal+' pts');}
 function pick(i,c=null){
- challenge=c;index=i;put('game',i);root.dataset.game=i;
+ dailyRound=null;challenge=c;dailyLabel();index=i;put('game',i);root.dataset.game=i;
  nav.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  Art.title(i);el('place').textContent=info[i][0];el('pitch').textContent=info[i][1];
  el('personal').textContent=c?'Challenge • Beat '+c.score:'Best  '+best();
@@ -94,8 +96,10 @@ function show(title,subtitle,body,actions,canClose=true){
 function done(){
  release();setMode('end');
  const s=game.s,record=s.score>best();
- if(record)put('best'+index,s.score);beep(400,1190,260,'triangle');
- const title=challenge?(s.score>challenge.score?'You beat it!':s.score===challenge.score?'A tie!':'Try again?'):record?'New best!':s.score?info[index][6]:'Time’s up!';
+ if(record)put('best'+index,s.score);
+ if(dailyRound){const key='daily.'+dailyRound.day,old=dailyScore(dailyRound.day)||0;if(s.score>=old)put(key,s.score);}
+ beep(400,1190,260,'triangle');
+ const title=dailyRound?'Daily challenge complete!':challenge?(s.score>challenge.score?'You beat it!':s.score===challenge.score?'A tie!':'Try again?'):record?'New best!':s.score?info[index][6]:'Time’s up!';
  const id=M.code(index,seed,s.score),link=host.invitation(id);
  const share=async b=>{
     try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(link);b.textContent='Copied!';el('copymsg').textContent='Same game, same course. Send it to a friend.'}
@@ -111,7 +115,7 @@ function done(){
       el('copymsg').textContent='Copy the selected '+(link===id?'code':'link')+' to share this round.';
     }
  };
- show(title,M.names[index],'<strong>'+s.score+'</strong><p>'+s.count+' '+info[index][4]+' · '+s.bonus+' '+info[index][5]+'<br>'+(challenge?'Target '+challenge.score+' · ':'')+'Best '+best()+'</p><div class="code" id="resultcode">'+id+'</div><small id="copymsg">Enter this code in Challenge to play the same round.</small>',[
+ show(title,M.names[index],'<strong>'+s.score+'</strong><p>'+s.count+' '+info[index][4]+' · '+s.bonus+' '+info[index][5]+'<br>'+(dailyRound?'Daily best '+dailyScore(dailyRound.day)+' · ':challenge?'Target '+challenge.score+' · ':'')+'Best '+best()+'</p><div class="code" id="resultcode">'+id+'</div><small id="copymsg">Enter this code in Challenge to play the same round.</small>',[
     ['Play again',()=>start(seed)],[link===id?'Copy challenge code':'Copy challenge link',share],['Choose a game',leave]
  ],false)
 }
@@ -148,6 +152,7 @@ function handleKey(e){
     else if(mode==='menu'&&(!e.target.closest('button')||e.target===el('start'))){e.preventDefault();start()}
  }
 }
+el('daily').onclick=()=>{const d=M.daily();pick(d.game);dailyRound=d;start(d.seed)};
 el('start').onclick=()=>start();el('pause').onclick=pause;
 el('codes').onclick=codeBox;el('close').onclick=back;el('help').onclick=guide;
 panel.oncancel=e=>{e.preventDefault();back()};
@@ -185,3 +190,4 @@ const c=M.decode(launch),chosen=M.keys.indexOf(launch.toLowerCase());
 const initial=c?.game??(chosen>=0?chosen:Math.min(2,Math.max(0,Number(get('game'))||0)));
 Art.resize();Art.drawIcons();soundButton();host.bind(back);pick(Number.isInteger(initial)?initial:0,c);setMode('menu');requestAnimationFrame(paint)
 })();
+
