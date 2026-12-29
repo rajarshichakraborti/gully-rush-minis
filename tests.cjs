@@ -52,3 +52,12 @@ for(const [index,name] of M.keys.entries()){
  assert.deepEqual(M.decode(launch(link).param),{game:index,seed:1371,score:100});
 }
 console.log('All deep links and public rematch URLs passed.');
+
+
+// Same challenge for all devices and UTC offsets, with rollover at midnight IST.
+const before=Date.parse('2026-12-29T18:29:59Z'), after=before+1000;
+const d=M.daily(before), next=M.daily(after);
+assert.deepEqual(M.daily(before-90000),d);
+assert.equal(next.day,d.day+1);assert.equal(next.game,(d.game+1)%3);assert.notEqual(next.seed,d.seed);
+for(let i=0;i<30;i++){const daily=M.daily(before+i*86400000);assert.ok(daily.seed>=0&&daily.seed<1679616);play(daily.game,daily.seed,true);}
+console.log('Daily India-time rollover and 30 playable daily courses passed.');
