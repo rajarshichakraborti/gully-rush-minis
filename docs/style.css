@@ -64,3 +64,7 @@ nav{bottom:9px}nav button{height:50px;font-size:14px}nav button canvas{width:43p
 @media(max-width:355px){#brand{gap:3px}#brand img{width:90px}#tools .dark{min-width:36px;height:38px}#pitch{font-size:14px}nav button{font-size:12px}}
 
 #resultcode input{padding:0;border:0;text-transform:none;letter-spacing:normal;font-size:16px;text-align:left}
+
+
+/* One compact, visible repeat-play entry point without expanding the navigation. */
+#daily{display:block;width:min(100%,305px);min-height:42px;margin:10px auto 0;font-weight:800;font-size:clamp(12px,3.4vw,15px);color:#ffeb75;border:1px solid #ffeb7555;border-radius:12px;padding:7px 10px;white-space:nowrap}
