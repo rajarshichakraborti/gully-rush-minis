@@ -10,6 +10,10 @@
 
 Tap, click or press Space to jump or drop. In Kite Dash, hold to climb and release to glide. Use the left and right arrows to select a game. Press Escape to pause or resume.
 
+## Daily challenge
+
+One shared course per India calendar day, rotating between Auto Hop, Tiffin Tower and Kite Dash. Play the Daily button anytime, improve your local daily best and share the same course through the existing challenge link. No account or server clock is required.
+
 ## Beat a friend's score
 
 [Try to beat 100 in Auto Hop](https://rajarshichakraborti.github.io/gully-rush-minis/?play=M1A0123-2S). At the end of a round, choose **Copy challenge link** to give a friend the same course and target. You can also paste the result code or link into **Challenge** on the menu.
