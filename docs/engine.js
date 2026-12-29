@@ -13,6 +13,11 @@ function decode(value){
  const game='ATK'.indexOf(m[1]),seed=parseInt(m[2],36),score=parseInt(m[3],36);
  return score<=2500?{game,seed,score}:null;
 }
+// All devices use the same India calendar day; no account or network clock.
+function daily(now=Date.now()){
+  const day=Math.floor((now+19800000)/86400000);
+  return {day,game:((day%3)+3)%3,seed:((Math.imul(day,7919)>>>0)%1679616)};
+}
 function rand(seed){
  let a=seed|0;
  return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}
@@ -111,6 +116,7 @@ function create(game,seed,emit=()=>{}){
  }
  return {s,press,release,tick};
 }
-const api={create,decode,code,names,keys,round,clamp};
+const api={create,decode,code,names,keys,round,clamp,daily};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.Minis=api;
 })(globalThis);
+
